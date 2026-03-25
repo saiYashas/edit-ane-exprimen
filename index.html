@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Editable Menu</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+padding:20px;
+max-width:500px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+}
+
+.section{
+background:#111;
+padding:15px;
+margin-bottom:20px;
+border-radius:10px;
+}
+
+.section h2{
+background:yellow;
+color:black;
+padding:5px;
+border-radius:5px;
+}
+
+li{
+display:flex;
+justify-content:space-between;
+margin:5px 0;
+}
+
+button{
+margin-top:10px;
+padding:5px 10px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.editBtn{
+background:red;
+color:white;
+width:100%;
+padding:10px;
+margin-bottom:20px;
+}
+
+.addBtn{
+background:green;
+color:white;
+}
+
+.deleteBtn{
+background:red;
+color:white;
+margin-left:10px;
+}
+
+input{
+width:40%;
+}
+
+</style>
+
+</head>
+
+
+
+<body>
+
+<h1>Meet & Eat</h1>
+
+<button class="editBtn" onclick="toggleEdit()">Edit Menu</button>
+
+<div id="menu"></div>
+
+
+
+<script>
+
+let edit=false;
+
+let menu=JSON.parse(localStorage.getItem("menu")) || [
+
+{
+
+title:"South Indian Special",
+
+items:[
+{name:"Idli (2 pcs)", price:20},
+{name:"Vada (1 pc)", price:15},
+{name:"Dosa", price:40},
+{name:"Masala Dosa", price:55},
+{name:"Pongal", price:35}
+]
+
+},
+
+{
+
+title:"Rice Varieties",
+
+items:[
+{name:"Sambar Rice", price:50},
+{name:"Lemon Rice", price:45},
+{name:"Curd Rice", price:40},
+{name:"Tomato Rice", price:45},
+{name:"Veg Biryani", price:90}
+]
+
+},
+
+{
+
+title:"Non-Veg Specials",
+
+items:[
+{name:"Chicken Biryani", price:130},
+{name:"Mutton Biryani", price:180},
+{name:"Beef Biryani", price:130},
+{name:"Chicken 65", price:55},
+{name:"Chicken Rice", price:100}
+]
+
+},
+
+{
+
+title:"Beverages",
+
+items:[
+{name:"Tea", price:10},
+{name:"Coffee", price:15},
+{name:"Lemon", price:20},
+{name:"Badam", price:30},
+{name:"French Fries", price:35}
+]
+
+}
+
+];
+
+
+
+function save(){
+
+localStorage.setItem("menu",JSON.stringify(menu));
+
+}
+
+
+
+function toggleEdit(){
+
+edit=!edit;
+
+render();
+
+}
+
+
+
+function addItem(sectionIndex){
+
+menu[sectionIndex].items.push({name:"New Item",price:0});
+
+save();
+
+render();
+
+}
+
+
+
+function deleteItem(sectionIndex,itemIndex){
+
+menu[sectionIndex].items.splice(itemIndex,1);
+
+save();
+
+render();
+
+}
+
+
+
+function updateItem(sectionIndex,itemIndex,field,value){
+
+menu[sectionIndex].items[itemIndex][field]=value;
+
+save();
+
+}
+
+
+
+function render(){
+
+let html="";
+
+menu.forEach((section,sIndex)=>{
+
+html+=`
+
+<div class="section">
+
+<h2>${section.title}</h2>
+
+<ul>
+
+`;
+
+section.items.forEach((item,iIndex)=>{
+
+html+=`
+
+<li>
+
+${edit?
+
+`
+
+<input value="${item.name}"
+
+onchange="updateItem(${sIndex},${iIndex},'name',this.value)">
+
+<input type="number"
+
+value="${item.price}"
+
+onchange="updateItem(${sIndex},${iIndex},'price',this.value)">
+
+<button class="deleteBtn"
+
+onclick="deleteItem(${sIndex},${iIndex})">
+
+Delete
+
+</button>
+
+`
+
+:
+
+`
+
+<span>${item.name}</span>
+
+<span>₹${item.price}</span>
+
+`
+
+}
+
+</li>
+
+`;
+
+});
+
+html+=`
+
+</ul>
+
+${edit?
+
+`<button class="addBtn"
+
+onclick="addItem(${sIndex})">
+
+Add Item
+
+</button>`
+
+:""}
+
+</div>
+
+`;
+
+});
+
+document.getElementById("menu").innerHTML=html;
+
+}
+
+
+
+render();
+
+</script>
+
+
+
+</body>
+
+</html>
